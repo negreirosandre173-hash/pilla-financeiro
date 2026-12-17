@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="top-header">
+    <div>
+        <h1>Simulador de Metas</h1>
+        <p class="subtitulo">Ganho por KM e por Hora para bater sua meta</p>
+    </div>
+    <div class="badge-info">
+    Média Atual: R$ {{ media_hora_real }}/hora  •  R$ {{ media_km_real }}/km 
+    </div>
+</div>
+
+<!-- Formulário de Simulação -->
+<div class="card">
+    <form method="post">
+        {% csrf_token %}
+        <div class="grid-2">
+            <p>
+                <label for="id_meta_semanal">Meta Bruta Semanal (R$)</label>
+                <input type="number" step="0.01" name="meta_semanal" id="id_meta_semanal" value="{{ meta_semanal|stringformat:'.2f' }}" required>
+            </p>
+            <p>
+                <label for="id_dias_semana">Dias Trabalhados na Semana</label>
+                <input type="number" min="1" max="7" name="dias_semana" id="id_dias_semana" value="{{ dias_semana }}" required>
+            </p>
+            <p>
+                <label for="id_km_dia">KM Previsto por Dia</label>
+                <input type="number" step="0.01" name="km_dia" id="id_km_dia" value="{{ km_dia|stringformat:'.2f' }}" required>
+            </p>
+            <p>
+                <label for="id_horas_dia">Horas Trabalhadas por Dia</label>
+                <input type="number" step="0.01" min="0.50" max="24.00" name="horas_dia" id="id_horas_dia" value="{{ horas_dia|stringformat:'.2f' }}" required>
+            </p>
+        </div>
+
+        <button type="submit" class="btn btn-cyan btn-full">Calcular Meta</button>
+    </form>
+</div>
+
+<!-- Container 1: Plano Diário e Semanal -->
+<div class="card">
+    <h4 class="titulo-secao" style="color: var(--accent-cyan);">
+        SEU OBJETIVO DE {{ dias_semana }} DIAS NA SEMANA
+    </h4>
+    <div class="grid-kpis" style="margin-bottom: 0.85rem;">
+        <div class="kpi-card borda-green">
+            <div class="kpi-label">Líquido Semanal</div>
+            <div class="kpi-value2">R$ {{ resultado.liquido_semanal_sem_fixos }}</div>
+        </div>
+        <div class="kpi-card borda-cyan">
+            <div class="kpi-label">Meta Bruta por Dia</div>
+            <div class="kpi-value">R$ {{ resultado.meta_diaria }}</div>
+        </div>
+    </div>
+    <div class="grid-dados">
+        <div class="kpi-card borda-amber">
+            <div class="kpi-label">Mínimo por Hora  </div>
+            <div class="kpi-value">R$ {{ resultado.valor_hora_minimo }}</div>
+        </div>
+        <div class="kpi-card borda-amber">
+            <div class="kpi-label">Horas Totais</div>
+            <div class="kpi-value">{{ resultado.horas_semana }}</div>
+        </div>
+        <div class="kpi-card borda-purple">
+            <div class="kpi-label">Mínimo por KM</div>
+            <div class="kpi-value">R$ {{ resultado.valor_km_minimo }}</div>
+        </div>
+        <div class="kpi-card borda-purple">
+            <div class="kpi-label">KM Semanal</div>
+            <div class="kpi-value">{{ resultado.km_semanal }} km</div>
+        </div>
+        
+        
+    </div>
+</div>
+<!-- Container 2: Projeção Mensal (4 Semanas) -->
+<div class="card">
+    <h4 class="titulo-secao" style="color: var(--accent-green);">
+        PROJEÇÃO MENSAL (4 Semanas)
+    </h4>
+
+    <div class="grid-kpis" style="margin-bottom: 0.85rem;">
+        <div class="kpi-card borda-green">
+            <div class="kpi-label">Líquido Mensal</div>
+            <div class="kpi-value2">R$ {{ resultado.liquido_mensal_real }}</div>
+        </div>
+        <div class="kpi-card borda-cyan">
+            <div class="kpi-label">Bruto Mensal</div>
+            <div class="kpi-value">R$ {{ resultado.bruto_mensal }}</div>
+        </div>
+
+        <div class="kpi-card borda-purple">
+            <div class="kpi-label">KM Mensal</div>
+            <div class="kpi-value">{{ resultado.km_mensal }} km</div>
+        </div>
+        <div class="kpi-card borda-red">
+            <div class="kpi-label">Combustível</div>
+            <div class="kpi-value">R$ {{ resultado.combustivel_mensal }}</div>
+        </div>
+        <div class="kpi-card borda-amber">
+            <div class="kpi-label">Custos</div>
+            <div class="kpi-value">R$ {{ resultado.custo_mensal_fixo }}</div>
+        </div>
+        
+    </div>
+
+    <div class="grid-gastos">
+        
+    </div>
+</div>
+{% endblock %}

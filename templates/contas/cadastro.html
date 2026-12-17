@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/auth.css' %}">{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="card-pilla">
+        <h2 class="auth-title">Criar Conta</h2>
+        <p class="auth-subtitle">Controle seus ganhos líquidos e custos reais</p>
+
+        <form method="post">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            <p>
+                <label for="{{ form.email.id_for_label }}">E-mail</label>
+                {{ form.email }}
+                {% if form.email.errors %}
+                    <small style="color: #dc3545; display: block;">{{ form.email.errors.0 }}</small>
+                {% endif %}
+            </p>
+
+            <p>
+                <label for="id_password">Senha</label>
+                <div style="position: relative; display: flex; align-items: center;">
+                    {{ form.password }}
+                    <button type="button" onclick="toggleSenha('id_password', this)"
+                            aria-label="Mostrar ou ocultar senha"
+                            style="position: absolute; right: 12px; background: none; border: none; cursor: pointer; color: #6c757d; display: flex; align-items: center; padding: 0;">
+                        <svg class="icon-eye" xmlns="http://w3.org" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                        <svg class="icon-eye-off" style="display: none;" xmlns="http://w3.org" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                            <line x1="1" y1="1" x2="23" y2="23"></line>
+                        </svg>
+                    </button>
+                </div>
+                <small style="color: #6c757d; display: block; margin-top: 4px;">
+                    Use letras e números (mínimo 6 caracteres)
+                </small>
+                {% if form.password.errors %}
+                    <small style="color: #dc3545; display: block;">{{ form.password.errors.0 }}</small>
+                {% endif %}
+            </p>
+
+            <div style="margin: 14px 0; font-size: 13px; color: #555; display: flex; align-items: flex-start; gap: 8px;">
+                {{ form.aceite_lgpd }}
+                <label for="{{ form.aceite_lgpd.id_for_label }}" style="margin: 0; font-weight: normal; cursor: pointer; line-height: 1.4;">
+                    Li e concordo com a <a href="{% url 'politica_privacidade' %}" target="_blank" style="color: #007bff; text-decoration: underline;">Política de Privacidade (LGPD)</a>.
+                </label>
+            </div>
+            {% if form.aceite_lgpd.errors %}
+                <small style="color: #dc3545; display: block; margin-bottom: 10px;">{{ form.aceite_lgpd.errors.0 }}</small>
+            {% endif %}
+
+            <button type="submit" class="btn-pilla btn-success btn-full">Cadastrar</button>
+        </form>
+
+        <div class="auth-links">
+            <a href="{% url 'login' %}">Já tenho uma conta</a>
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleSenha(inputId, btn) {
+    const input = document.getElementById(inputId);
+    const eye = btn.querySelector('.icon-eye');
+    const eyeOff = btn.querySelector('.icon-eye-off');
+
+    if (input.type === 'password') {
+        input.type = 'text';
+        eye.style.display = 'none';
+        eyeOff.style.display = 'block';
+    } else {
+        input.type = 'password';
+        eye.style.display = 'block';
+        eyeOff.style.display = 'none';
+    }
+}
+</script>
+{% endblock %}

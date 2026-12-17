@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="form-financeiro-wrapper">
+        <div class="top-header">
+        <div>
+            <h1>{% if editando %}Editar Lançamento ({{ lancamento.data|date:"d/m/Y" }}){% else %}Lançamento Diário{% endif %}</h1>
+            <p class="subtitulo">Registre seus ganhos, kms e horas trabalhadas</p>
+        </div>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <!-- Seção 1: Dados Básicos -->
+        <div class="card">
+            <h4 class="titulo-secao" style="color: var(--accent-cyan);">
+                <i class="fa-solid fa-gas-pump"></i> Dados Do Dia
+            </h4>
+            <div class="grid-2">
+                <p>{{ form.data.label_tag }} {{ form.data }} {{ form.data.errors }}</p>
+                <p>{{ form.tipo_combustivel.label_tag }} {{ form.tipo_combustivel }} {{ form.tipo_combustivel.errors }}</p>
+            </div>
+
+            <div id="campos-combustao" class="grid-2">
+                <p>{{ form.valor_litro.label_tag }} {{ form.valor_litro }} {{ form.valor_litro.errors }}</p>
+                <p>{{ form.autonomia_litro.label_tag }} {{ form.autonomia_litro }} {{ form.autonomia_litro.errors }}</p>
+            </div>
+
+            <div id="campos-eletrico" class="grid-2 d-none">
+                <p>{{ form.valor_carga.label_tag }} {{ form.valor_carga }} {{ form.valor_carga.errors }}</p>
+                <p>{{ form.autonomia_carga.label_tag }} {{ form.autonomia_carga }} {{ form.autonomia_carga.errors }}</p>
+            </div>
+        </div>
+
+        <!-- Seção 2: Turno -->
+                <!-- Seção 2: Turno -->
+                <!-- Seção 2: Turno -->
+        <div class="card">
+            <h4 class="titulo-secao" style="color: var(--accent-amber);">
+                Turno
+            </h4>
+            <div class="grid-3 grid-turno-mobile">
+                <div>
+                    {{ form.entrada.label_tag }}
+                    {{ form.entrada }}
+                    <div class="chips-atalho">
+                        <button type="button" class="chip-hora" onclick="setHora('id_entrada', '04:00')">04:00</button>
+                        <button type="button" class="chip-hora" onclick="setHora('id_entrada', '05:00')">05:00</button>
+                        <button type="button" class="chip-hora" onclick="setHora('id_entrada', '06:00')">06:00</button>
+                        <button type="button" class="chip-hora" onclick="setHora('id_entrada', '07:00')">07:00</button>
+                    </div>
+                    {{ form.entrada.errors }}
+                </div>
+
+                <div>
+                    {{ form.saida.label_tag }}
+                    {{ form.saida }}
+                    <div class="chips-atalho">
+                        <button type="button" class="chip-hora chip-destaque" onclick="setHoraAgora('id_saida')">Agora</button>
+                    </div>
+                    {{ form.saida.errors }}
+                </div>
+
+                <div>
+                    {{ form.repouso.label_tag }}
+                    {{ form.repouso }}
+                    <div class="chips-atalho">
+                        <button type="button" class="chip-hora" onclick="setHora('id_repouso', '00:30')">30m</button>
+                        <button type="button" class="chip-hora" onclick="setHora('id_repouso', '01:00')">01:00</button>
+                        <button type="button" class="chip-hora" onclick="setHora('id_repouso', '02:00')">02:00</button>
+                    </div>
+                    {{ form.repouso.errors }}
+                </div>
+            </div>
+        </div>
+
+
+
+        <!-- Seção 3: Outros Dados -->
+        <div class="card">
+            <h4 class="titulo-secao" style="color: var(--accent-green);">
+                <i class="fa-solid fa-wallet"></i> Outros Dados
+            </h4>
+            <div class="grid-3">
+                <p>{{ form.valor_bruto.label_tag }} {{ form.valor_bruto }} {{ form.valor_bruto.errors }}</p>
+                <p>{{ form.km_diario.label_tag }} {{ form.km_diario }} {{ form.km_diario.errors }}</p>
+                <p>{{ form.gastos_diarios.label_tag }} {{ form.gastos_diarios }} {{ form.gastos_diarios.errors }}</p>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-green btn-full">
+            {% if editando %}Salvar Alterações{% else %}Salvar Lançamento do Dia{% endif %}
+        </button>
+
+</div>
+
+<script>
+    const selectTipo = document.getElementById('id_tipo_combustivel');
+    const divCombustao = document.getElementById('campos-combustao');
+    const divEletrico = document.getElementById('campos-eletrico');
+
+    function alternarCampos() {
+        if (selectTipo.value === 'eletrico') {
+            divCombustao.classList.add('d-none');
+            divEletrico.classList.remove('d-none');
+        } else {
+            divEletrico.classList.add('d-none');
+            divCombustao.classList.remove('d-none');
+        }
+    }
+    selectTipo.addEventListener('change', alternarCampos);
+    alternarCampos();
+
+    function setHora(campoId, valor) {
+        const el = document.getElementById(campoId);
+        if (el) el.value = valor;
+    }
+
+    function setHoraAgora(campoId) {
+        const agora = new Date();
+        const hh = String(agora.getHours()).padStart(2, '0');
+        const mm = String(agora.getMinutes()).padStart(2, '0');
+        setHora(campoId, `${hh}:${mm}`);
+    }
+
+</script>
+{% endblock %}

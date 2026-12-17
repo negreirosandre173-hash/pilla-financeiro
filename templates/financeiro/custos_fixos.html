@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="form-financeiro-wrapper">
+    <div class="top-header">
+        <div>
+            <h1>Custos Fixos da Operação</h1>
+            <p class="subtitulo">Esses valores calculam seu custo mensal e diário.</p>
+        </div>
+    </div>
+
+    {% if custo_fixo %}
+    <div class="grid-2" style="margin-bottom: 1.5rem;">
+        <div class="kpi-card borda-purple">
+            <div class="kpi-label">Custo Mensal Calculado</div>
+            <div class="kpi-value2">R$ {{ custo_fixo.custo_mensal_total }}</div>
+        </div>
+        <div class="kpi-card borda-amber">
+            <div class="kpi-label">Custo Diário</div>
+            <div class="kpi-value">R$ {{ custo_fixo.custo_diario_total }}</div>
+        </div>
+    </div>
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <!-- Seção 1: Dados do Veículo -->
+        <div class="card">
+            <h4 class="titulo-secao" style="color: var(--accent-cyan);">
+                <i class="fa-solid fa-car"></i> Dados do Veículo
+            </h4>
+            <p>{{ form.tipo_veiculo.label_tag }} {{ form.tipo_veiculo }} {{ form.tipo_veiculo.errors }}</p>
+            <p>{{ form.modelo.label_tag }} {{ form.modelo }} {{ form.modelo.errors }}</p>
+            <div class="grid-2">
+                <p>{{ form.ano.label_tag }} {{ form.ano }} {{ form.ano.errors }}</p>
+                <p>{{ form.tabela_fipe.label_tag }} {{ form.tabela_fipe }} {{ form.tabela_fipe.errors }}</p>
+            </div>
+        </div>
+
+        <!-- Seção 2: Custos -->
+        <div class="card">
+            <h4 class="titulo-secao" style="color: var(--accent-purple);">
+                <i class="fa-solid fa-wrench"></i> Custos
+            </h4>
+            <p>{{ form.parcela_mensal.label_tag }} {{ form.parcela_mensal }} {{ form.parcela_mensal.errors }}</p>
+            <p>{{ form.manutencao_6_meses.label_tag }} {{ form.manutencao_6_meses }} {{ form.manutencao_6_meses.errors }}</p>
+            <p>{{ form.ipva_licenciamento_anual.label_tag }} {{ form.ipva_licenciamento_anual }} {{ form.ipva_licenciamento_anual.errors }}</p>
+        </div>
+
+        <!-- Seção 3: Outros Custos -->
+        <div class="card">
+            <h4 class="titulo-secao" style="color: var(--accent-amber);">
+                <i class="fa-solid fa-file-invoice-dollar"></i> Outros Custos
+            </h4>
+            <p>{{ form.plano_internet_mensal.label_tag }} {{ form.plano_internet_mensal }} {{ form.plano_internet_mensal.errors }}</p>
+            <p>
+                <label for="id_inss_mensal">Seguro (se pagar)</label>
+                {{ form.inss_mensal }}
+                {{ form.inss_mensal.errors }}
+            </p>
+        </div>
+
+        <button type="submit" class="btn btn-green btn-full">Salvar Custos Fixos</button>
+    </form>
+</div>
+{% endblock %}

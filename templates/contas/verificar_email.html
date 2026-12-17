@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/auth.css' %}">{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="card-pilla">
+        <h2 class="auth-title">Verifique seu E-mail</h2>
+        <p class="auth-subtitle">Enviamos um código de 6 dígitos para <strong>{{ user.email }}</strong>.</p>
+        <form method="post">
+            {% csrf_token %}
+            <p>
+                <label for="id_codigo">Código de Verificação</label>
+                <input type="text" name="codigo" id="id_codigo" maxlength="6" class="input-codigo" placeholder="000000" required>
+            </p>
+            <button type="submit" class="btn-pilla btn-primary btn-full">Confirmar Código</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

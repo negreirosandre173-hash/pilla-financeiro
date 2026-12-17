@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/auth.css' %}">{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper" style="padding: 20px;">
+    <div class="card-pilla" style="max-width: 720px; width: 100%; text-align: left;">
+        <h2 class="auth-title" style="text-align: left;">Política de Privacidade e Proteção de Dados (LGPD)</h2>
+        <p class="auth-subtitle" style="text-align: left;">Última atualização: Dezembro de 2026</p>
+
+        <div style="font-size: 14px; line-height: 1.6; color: #333;">
+            <h4>1. Compromisso com a LGPD e Não Coleta de Dados Sensíveis</h4>
+            <p>
+                O <strong>PILLA</strong> respeita a sua privacidade e opera em conformidade com a Lei Geral de Proteção de Dados (Lei nº 13.709/2018 – LGPD). 
+                <strong>Declaramos expressamente que nenhum dado pessoal sensível é coletado ou armazenado em nossos servidores</strong> (tais como dados biométricos, origem racial ou étnica, convicção religiosa, opinião política, filiação sindical, dados referentes à saúde ou à vida sexual).
+            </p>
+
+            <h4>2. Quais dados coletamos e por quê</h4>
+            <ul>
+                <li><strong>Dados de Cadastro e Acesso:</strong> Endereço de e-mail e senha criptografada (hash Argon2) para autenticação, envio de código de verificação e recuperação de conta.</li>
+                <li><strong>Dados Operacionais e Financeiros do Veículo:</strong> Informações inseridas voluntariamente por você (modelo/ano do veículo, custos fixos, faturamento bruto, quilometragem e horas trabalhadas) exclusivamente para gerar os seus relatórios de lucro líquido e metas.</li>
+                <li><strong>Dados de Assinatura:</strong> Identificadores de transação e status de pagamento fornecidos pelo gateway <strong>Mercado Pago</strong>. Não armazenamos números de cartão de crédito ou senhas bancárias.</li>
+            </ul>
+
+            <h4>3. Compartilhamento e Segurança</h4>
+            <p>
+                Seus dados financeiros e operacionais são estritamente privados, isolados por conta de usuário e <strong>jamais são vendidos, alugados ou compartilhados com terceiros</strong> para fins publicitários. O compartilhamento técnico ocorre apenas com provedores essenciais à operação (Mercado Pago para processamento de pagamentos e serviço SMTP para envio de e-mails transacionais).
+            </p>
+
+            <h4>4. Seus Direitos como Titular (Art. 18 da LGPD)</h4>
+            <p>
+                Você pode, a qualquer momento, acessar, corrigir ou solicitar a exclusão definitiva da sua conta e de todos os seus registros financeiros entrando em contato pelo e-mail <strong>pillasuporte@gmail.com</strong>.
+            </p>
+        </div>
+
+        <div style="margin-top: 24px;">
+            <a href="{% url 'cadastro' %}" class="btn-pilla btn-primary btn-full">Voltar para o Cadastro</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

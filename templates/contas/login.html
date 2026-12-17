@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/auth.css' %}">{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="card-pilla">
+        <h2 class="auth-title">PILLA</h2>
+        <p class="auth-subtitle">Seu painel financeiro</p>
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit" class="btn-pilla btn-primary btn-full">Entrar</button>
+        </form>
+        <div class="auth-links">
+            <a href="{% url 'cadastro' %}">Criar conta</a>
+            <a href="{% url 'password_reset' %}">Esqueci minha senha</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

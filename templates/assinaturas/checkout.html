@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/checkout.css' %}">{% endblock %}
+
+{% block content %}
+<div class="checkout-wrapper">
+    <div class="card-pilla">
+        <h2 class="auth-title">Assinatura Mensal PILLA</h2>
+        <div class="preco-destaque">R$ {{ valor_mensalidade }} / mês</div>
+        <p class="auth-subtitle">Liberação imediata por 30 dias após a confirmação do pagamento.</p>
+        {% if messages %}
+    {% for message in messages %}
+        <div style="background: #f8d7da; color: #721c24; padding: 10px; border-radius: 6px; margin-bottom: 15px; font-size: 14px;">
+            {{ message }}
+        </div>
+    {% endfor %}
+{% endif %}
+
+
+        {% if pagamento and pagamento.qr_code %}
+            <div class="qrcode-box">
+                <img src="data:image/png;base64,{{ pagamento.qr_code_base64 }}" alt="QR Code Pix">
+            </div>
+            <p>
+                <label for="pix-code">Pix Copia e Cola:</label>
+                <textarea id="pix-code" class="pix-copia-cola" rows="3" readonly>{{ pagamento.qr_code }}</textarea>
+            </p>
+                <a href="{% url 'verificar_pagamento' %}" class="btn-pilla btn-primary btn-full">
+                Já paguei, atualizar acesso
+                </a>
+
+
+            <hr style="margin: 20px 0; border: 0; border-top: 1px solid #eee;">
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="metodo" value="cartao">
+                <button type="submit" class="btn-pilla btn-full" style="background-color: #009ee3; color: #fff;">
+                    Prefiro pagar com Cartão
+                </button>
+            </form>
+        {% else %}
+            <form method="post" style="margin-bottom: 12px;">
+                {% csrf_token %}
+                <input type="hidden" name="metodo" value="pix">
+                <button type="submit" class="btn-pilla btn-success btn-full">Gerar QR Code Pix</button>
+            </form>
+
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="metodo" value="cartao">
+                <button type="submit" class="btn-pilla btn-full" style="background-color: #009ee3; color: #fff;">
+                    Pagar com Cartão de Crédito / Débito
+                </button>
+            </form>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+

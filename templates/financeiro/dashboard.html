@@ -1,0 +1,314 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="top-header">
+    
+    {% if custo_fixo %}
+    <div class="badge-info">
+        <i class="fa-solid fa-car"></i> Olá, {{ user.email }}
+        <p class="subtitulo">Acompanhe seus lucros e custos operacionais</p>
+    </div>
+    <div>
+        
+    </div>
+    {% endif %}
+</div>
+
+<div class="card">
+    <form method="get" class="filtro-row">
+        <div>
+            <label for="id_filtro">Período de Busca</label>
+            <select name="filtro" id="id_filtro">
+                <option value="dia" {% if filtro == 'dia' %}selected{% endif %}>Dia</option>
+                <option value="periodo" {% if filtro == 'periodo' %}selected{% endif %}>Período</option>
+            </select>
+        </div>
+
+        <div id="campo-dia" {% if filtro == 'periodo' %}style="display: none;"{% endif %}>
+            <label for="id_data">Data Desejada</label>
+            <input type="date" name="data" id="id_data"
+                value="{{ data_ref|date:'Y-m-d' }}"
+                min="{{ min_data|date:'Y-m-d' }}"
+                max="{{ max_data|date:'Y-m-d' }}">
+        </div>
+
+        <div id="campos-periodo" class="grid-2" {% if filtro != 'periodo' %}style="display: none;"{% endif %}>
+            <div>
+                <label for="id_data_inicio">Data Início</label>
+                <input type="date" name="data_inicio" id="id_data_inicio"
+                    value="{{ data_inicio|date:'Y-m-d' }}"
+                    min="{{ min_data|date:'Y-m-d' }}"
+                    max="{{ max_data|date:'Y-m-d' }}">
+            </div>
+            <div>
+                <label for="id_data_fim">Data Fim</label>
+                <input type="date" name="data_fim" id="id_data_fim"
+                    value="{{ data_fim|date:'Y-m-d' }}"
+                    min="{{ min_data|date:'Y-m-d' }}"
+                    max="{{ max_data|date:'Y-m-d' }}">
+            </div>
+        </div>
+
+        <div>
+            <button type="submit" class="btn btn-cyan btn-full">Filtrar Resultados</button>
+        </div>
+        
+    </form>
+</div>
+
+{% if filtro == 'dia' %}
+    {% if resultado_dia %}
+    <!-- Pequena Seção: Dia + Botão Editar -->
+    <div class="barra-dia-editar">
+        <div class="barra-dia-texto">
+            Dia: <strong>{{ resultado_dia.lancamento.data|date:"d/m/Y" }}</strong>
+        </div>
+        <a href="{% url 'editar_lancamento' resultado_dia.lancamento.pk %}" class="btn btn-cyan btn-editar-sm">
+            Editar
+        </a>
+    </div>
+
+    <!-- Container 1: Liquidez (Ênfase no Líquido Final) -->
+    <div class="card">
+        <h4 class="titulo-secao" style="color: var(--accent-green);">
+            Liquidez
+        </h4>
+        <div class="grid-liquidez-destaque">
+            <div class="kpi-card card-destaque card-liquido-principal">
+                <div class="kpi-label">Líquido Final</div>
+                <div class="kpi-value2">R$ {{ resultado_dia.liquido_com_fixos }}</div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Container 2: Dados -->
+    <div class="card">
+        <h4 class="titulo-secao" style="color: var(--accent-cyan);">
+            </i> Dados Do Dia
+        </h4>
+        <div class="grid-dados">
+            <div class="kpi-card borda-cyan card-bruto-full">
+                <div class="kpi-label">Valor Bruto</div>
+                <div class="kpi-value">R$ {{ resultado_dia.bruto }}</div>
+            </div>
+            <div class="kpi-card borda-cyan">
+                <div class="kpi-label">Valor do KM</div>
+                <div class="kpi-value">R$ {{ resultado_dia.valor_por_km }}/km</div>
+            </div>
+            <div class="kpi-card borda-cyan">
+                <div class="kpi-label">KM Total</div>
+                <div class="kpi-value">{{ resultado_dia.km_rodado }} km</div>
+            </div>
+            <div class="kpi-card borda-cyan">
+                <div class="kpi-label">Valor da Hora</div>
+                <div class="kpi-value">R$ {{ resultado_dia.valor_por_hora }}/h</div>
+            </div>
+            <div class="kpi-card borda-cyan">
+                <div class="kpi-label">Turno</div>
+                <div class="kpi-value">{{ resultado_dia.horas }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Container 3: Gastos -->
+    <div class="card">
+        <h4 class="titulo-secao" style="color: var(--accent-red);">
+            <i class="fa-solid fa-gas-pump"></i> Descontos
+        </h4>
+        <div class="grid-kpis">
+            <div class="kpi-card borda-red">
+                <div class="kpi-label">Custo Fixos</div>
+                <div class="kpi-value2">R$ {{ custo_fixo.custo_diario_total }}</div>
+            </div>
+            <div class="kpi-card borda-red">
+                <div class="kpi-label">Combustível</div>
+                <div class="kpi-value">R$ {{ resultado_dia.combustivel_apurado }}</div>
+            </div>
+            <div class="kpi-card borda-red">
+                <div class="kpi-label">Guarda para Manutenção</div>
+                <div class="kpi-value">R$ {{ resultado_dia.caixinha_manutencao }}</div>
+            </div>
+                        <div class="kpi-card borda-red card-half-row">
+                <div class="kpi-label">Valor Combustível / Autonomia</div>
+                <div class="kpi-value">
+                    R$ {{ resultado_dia.valor_unit_comb }}
+                    {% if resultado_dia.autonomia_veiculo %}
+                        <span style="font-size: 0.8em; color: var(--text-muted, #6c757d); font-weight: 500;">
+                            / {{ resultado_dia.autonomia_veiculo }} {{ resultado_dia.unidade_autonomia }}
+                        </span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="kpi-card borda-red card-half-row">
+                <div class="kpi-label">Gastos na Rua</div>
+                <div class="kpi-value">R$ {{ resultado_dia.gastos_rua }}</div>
+            </div>
+        </div>
+
+    </div>
+
+    {% else %}
+        <div class="alert alert-warning">
+            Nenhum lançamento encontrado para <strong>{{ data_ref|date:"d/m/Y" }}</strong>.
+        </div>
+    {% endif %}
+{% else %}
+    <!-- ================= SEÇÃO 1: DADOS (TOTAIS DO PERÍODO) ================= -->
+    <div class="card">
+        <h4 class="titulo-secao" style="color: var(--accent-cyan);">
+            De {{ resultado_periodo.inicio|date:"d/m/Y" }} a {{ resultado_periodo.fim|date:"d/m/Y" }}
+        </h4>
+
+        <div class="grid-kpis">
+            <!-- Item 1: Ocupa a linha inteira -->
+            <div class="kpi-card card-destaque item-full">
+                <div class="kpi-label">Receita Líquida</div>
+                <div class="kpi-value2">R$ {{ resultado_periodo.liquido_total }}</div>
+            </div>
+
+            <!-- Itens 2 a 5: Dividem-se em 2 colunas -->
+            <div class="kpi-card borda-cyan card-destaque2">
+                <div class="kpi-label">Receita Bruta</div>
+                <div class="kpi-value">R$ {{ resultado_periodo.bruto_total }}</div>
+            </div>
+
+            <div class="kpi-card borda-purple">
+                <div class="kpi-label">KM Percorrido</div>
+                <div class="kpi-value">{{ resultado_periodo.km_total }} km</div>
+            </div>
+
+            <div class="kpi-card borda-red">
+                <div class="kpi-label">Gasto Com Combustível</div>
+                <div class="kpi-value">R$ {{ resultado_periodo.combustivel_total }}</div>
+            </div>
+
+            <div class="kpi-card borda-amber">
+                <div class="kpi-label">Horas Trabalhadas</div>
+                <div class="kpi-value">{{ resultado_periodo.horas_formatada }}</div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ================= SEÇÃO 2: DADOS MÉDIOS ================= -->
+    <div class="card">
+        <h4 class="titulo-secao" style="color: var(--accent-amber);">
+            Dados Médios
+        </h4>
+
+        <div class="grid-3-linhas" style="margin-bottom: 0.85rem;">
+            <div class="kpi-card borda-purple">
+                <div class="kpi-label">Média de KM por Dia</div>
+                <div class="kpi-value">{{ resultado_periodo.media_km_dia }} km</div>
+                <div class="kpi-sub-barra">
+                    <span>Valor médio do KM:</span>
+                    <strong style="color: #38bdf8;">R$ {{ resultado_periodo.valor_medio_km }}</strong>
+                </div>
+            </div>
+
+            <div class="kpi-card borda-amber">
+                <div class="kpi-label">Média de Horas por Dia</div>
+                <div class="kpi-value">{{ resultado_periodo.media_horas_formatada }}</div>
+                <div class="kpi-sub-barra">
+                    <span>Valor médio da hora:</span>
+                    <strong style="color: #fbbf24;">R$ {{ resultado_periodo.valor_medio_hora }}</strong>
+                </div>
+            </div>
+
+            <div class="kpi-card borda-cyan">
+                <div class="kpi-label">Média Bruta por Dia</div>
+                <div class="kpi-value">R$ {{ resultado_periodo.media_diaria_bruta }}</div>
+                <div class="kpi-sub-barra">
+                    <span>Média líquida por dia:</span>
+                    <strong style="color: #34d399;">R$ {{ resultado_periodo.media_diaria_liquida }}</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid-kpis2">
+            <div class="kpi-card borda-green">
+                <div class="kpi-label">Trabalhou</div>
+                <div class="kpi-value">{{ resultado_periodo.dias_trabalhados }} dias</div>
+            </div>
+            <div class="kpi-card borda-red">
+                <div class="kpi-label">Descansou</div>
+                <div class="kpi-value">{{ resultado_periodo.dias_descanso }} dias</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= SEÇÃO 3: DETALHAMENTO POR DIA ================= -->
+    {% if resultado_periodo.lancamentos_detalhados %}
+    <div class="card">
+        <h4 class="titulo-secao" style="color: var(--accent-cyan);">
+            Detalhamento por Dia no Período
+        </h4>
+        <div class="table-wrapper">
+            <table class="tabela-pilla">
+                <thead>
+                    <tr>
+                        <th>Data</th>
+                        <th>Valor Bruto</th>
+                        <th>KM Rodado</th>
+                        <th>Horas</th>
+                        <th>Valor/KM</th>
+                        <th>Valor/Hora</th>
+                        <th>Combustível</th>
+                        <th>Desconto Total</th>
+                        <th>Valor Líquido</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in resultado_periodo.lancamentos_detalhados %}
+                    <tr>
+                        <td><strong>{{ item.data|date:"d/m/Y" }}</strong></td>
+                        <td>R$ {{ item.bruto }}</td>
+                        <td>{{ item.km }} km</td>
+                        <td>{{ item.horas }}</td>
+                        <td>R$ {{ item.valor_km }}/km</td>
+                        <td>R$ {{ item.valor_hora }}/h</td>
+                        <td style="color: #fb7185;">R$ {{ item.combustivel }}</td>
+                        <td style="color: #fbbf24;">R$ {{ item.desconto_total }}</td>
+                        <td style="color: var(--accent-green); font-weight: 700;">R$ {{ item.liquido }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+{% endif %}
+
+
+<script>
+    const selectFiltro = document.getElementById('id_filtro');
+    const campoDia = document.getElementById('campo-dia');
+    const camposPeriodo = document.getElementById('campos-periodo');
+    const inputInicio = document.getElementById('id_data_inicio');
+    const inputFim = document.getElementById('id_data_fim');
+
+    function alternarFiltro() {
+        if (selectFiltro.value === 'periodo') {
+            campoDia.style.display = 'none';
+            camposPeriodo.style.display = 'grid';
+        } else {
+            camposPeriodo.style.display = 'none';
+            campoDia.style.display = 'block';
+        }
+    }
+
+    if (inputInicio && inputFim) {
+        inputInicio.addEventListener('change', () => {
+            inputFim.min = inputInicio.value;
+            if (inputFim.value < inputInicio.value) {
+                inputFim.value = inputInicio.value;
+            }
+        });
+    }
+
+    selectFiltro.addEventListener('change', alternarFiltro);
+    alternarFiltro();
+</script>
+{% endblock %}
