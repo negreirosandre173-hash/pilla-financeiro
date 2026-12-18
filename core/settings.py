@@ -121,13 +121,16 @@ MP_ACCESS_TOKEN = config('MP_ACCESS_TOKEN', default='')
 MP_WEBHOOK_SECRET = config('MP_WEBHOOK_SECRET', default='')
 VALOR_MENSALIDADE = config('VALOR_MENSALIDADE', default='11.90')
 
-EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_BACKEND = "anymail.backends.brevo.EmailBackend"
 EMAIL_HOST = config('EMAIL_HOST', default='https://brevo.com')
 EMAIL_PORT = config('EMAIL_PORT', default=587, cast=int)
 EMAIL_USE_TLS = True
 EMAIL_HOST_USER = config('EMAIL_HOST_USER', default='')
 EMAIL_HOST_PASSWORD = config('EMAIL_HOST_PASSWORD', default='')
-DEFAULT_FROM_EMAIL = config('DEFAULT_FROM_EMAIL', default='nao-responda@pilla.com.br')
+DEFAULT_FROM_EMAIL = config("DEFAULT_FROM_EMAIL", default="seuemail@gmail.com")
+ANYMAIL = {
+    "BREVO_API_KEY": config("BREVO_API_KEY", default=""),
+}
 
 
 
