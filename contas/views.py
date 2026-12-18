@@ -6,6 +6,8 @@ from django.core.mail import send_mail
 from django.conf import settings
 from django.contrib import messages
 from .forms import CadastroForm, LoginForm
+from django.contrib.auth import logout
+from django.shortcuts import redirect
 
 def cadastro_view(request):
     if request.method == 'POST':
@@ -76,3 +78,7 @@ def login_view(request):
         form = LoginForm()
 
     return render(request, 'contas/login.html', {'form': form})
+
+def logout_view(request):
+    logout(request)
+    return redirect('login')
