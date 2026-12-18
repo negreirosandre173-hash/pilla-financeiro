@@ -3,8 +3,15 @@ from django import forms
 from django.utils import timezone
 from django.contrib.auth import authenticate
 from .models import Usuario
+from django import forms
 
 class CadastroForm(forms.ModelForm):
+    lembrar_de_mim = forms.BooleanField(
+        label='Lembrar de mim',
+        required=False,
+        initial=True,
+        widget=forms.CheckboxInput()
+    )
     email = forms.EmailField(
         label='E-mail',
         widget=forms.EmailInput(attrs={'placeholder': 'seu@email.com', 'autocomplete': 'email'})
@@ -86,3 +93,14 @@ class NovaSenhaForm(forms.Form):
         if commit:
             self.user.save()
         return self.user
+
+
+class LoginForm(forms.Form):
+    email = forms.EmailField(label='E-mail')
+    password = forms.CharField(label='Senha', widget=forms.PasswordInput)
+    lembrar_de_mim = forms.BooleanField(
+        label='Lembrar de mim',
+        required=False,
+        initial=True,
+        widget=forms.CheckboxInput()
+    )

@@ -99,8 +99,11 @@ CSRF_TRUSTED_ORIGINS = [
 ]
 
 
-SESSION_COOKIE_AGE = 3600  # Expira após 1 hora de inatividade
+SESSION_COOKIE_AGE = 1800  # Expira após 1 hora de inatividade
 SESSION_SAVE_EVERY_REQUEST = True  # Renova o tempo enquanto o usuário estiver ativo
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SECURE = True      # Use False apenas em localhost sem HTTPS
+SESSION_COOKIE_SAMESITE = 'Lax'
 
 # Em produção (quando DEBUG=False), ativa HTTPS obrigatório automaticamente
 if not DEBUG:

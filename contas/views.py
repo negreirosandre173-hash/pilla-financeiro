@@ -1,6 +1,6 @@
 import random
 from django.shortcuts import render, redirect
-from django.contrib.auth import login, logout
+from django.contrib.auth import login, logout, authenticate
 from django.contrib.auth.decorators import login_required
 from django.core.mail import send_mail
 from django.conf import settings
@@ -25,6 +25,7 @@ def cadastro_view(request):
                 )
 
             login(request, usuario, backend='django.contrib.auth.backends.ModelBackend')
+            request.session.set_expiry(1209600)
             return redirect('verificar_email')
     else:
         form = CadastroForm()
@@ -47,21 +48,31 @@ def verificar_email_view(request):
     return render(request, 'contas/verificar_email.html')
 
 def login_view(request):
-    if request.user.is_authenticated:
-        return redirect('dashboard')
-
     if request.method == 'POST':
-        form = LoginForm(request=request, data=request.POST)
+        form = LoginForm(request.POST)
         if form.is_valid():
-            login(request, form.get_user())
-            return redirect('dashboard')
+            email = form.cleaned_data['email']
+            password = form.cleaned_data['password']
+            lembrar = form.cleaned_data['lembrar_de_mim']
+
+            # Passamos o request para o django-axes monitorar tentativas
+            user = authenticate(request, username=email, password=password)
+
+            if user is not None:
+                login(request, user)
+                
+                if lembrar:
+                    # Mantém logado por 15 dias (em segundos)
+                    request.session.set_expiry(1209600) 
+                else:
+                    # Expira assim que fechar o navegador (ou use ex: 1800 para 30 min)
+                    request.session.set_expiry(0)
+                    
+                return redirect('dashboard')
+            else:
+                # Mensagem genérica conforme sua regra de segurança
+                form.add_error(None, 'E-mail ou senha inválidos.')
     else:
         form = LoginForm()
+
     return render(request, 'contas/login.html', {'form': form})
-
-def logout_view(request):
-    logout(request)
-    return redirect('login')
-
-def politica_privacidade_view(request):
-    return render(request, 'contas/privacidade.html')
