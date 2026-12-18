@@ -6,8 +6,7 @@ from django.core.mail import send_mail
 from django.conf import settings
 from django.contrib import messages
 from .forms import CadastroForm, LoginForm
-from django.contrib.auth import logout
-from django.shortcuts import redirect
+
 
 def cadastro_view(request):
     if request.method == 'POST':
@@ -23,15 +22,21 @@ def cadastro_view(request):
                 message=f'Seu código de verificação é: {codigo}',
                 from_email=settings.DEFAULT_FROM_EMAIL,
                 recipient_list=[usuario.email],
-                fail_silently=False, # Mostra o erro na tela se algo na Brevo estiver errado
-                )
+                fail_silently=False,
+            )
 
             login(request, usuario, backend='django.contrib.auth.backends.ModelBackend')
-            request.session.set_expiry(1209600)
+            
+            if form.cleaned_data.get('lembrar_de_mim', True):
+                request.session.set_expiry(1209600)  # 15 dias
+            else:
+                request.session.set_expiry(0)
+                
             return redirect('verificar_email')
     else:
         form = CadastroForm()
     return render(request, 'contas/cadastro.html', {'form': form})
+
 
 @login_required
 def verificar_email_view(request):
@@ -49,36 +54,41 @@ def verificar_email_view(request):
 
     return render(request, 'contas/verificar_email.html')
 
+
 def login_view(request):
     if request.method == 'POST':
         form = LoginForm(request.POST)
         if form.is_valid():
             email = form.cleaned_data['email']
             password = form.cleaned_data['password']
-            lembrar = form.cleaned_data['lembrar_de_mim']
+            lembrar = form.cleaned_data.get('lembrar_de_mim', False)
 
-            # Passamos o request para o django-axes monitorar tentativas
             user = authenticate(request, username=email, password=password)
 
             if user is not None:
                 login(request, user)
                 
                 if lembrar:
-                    # Mantém logado por 15 dias (em segundos)
-                    request.session.set_expiry(1209600) 
+                    request.session.set_expiry(1209600)  # 15 dias
                 else:
-                    # Expira assim que fechar o navegador (ou use ex: 1800 para 30 min)
                     request.session.set_expiry(0)
+
+                if not user.email_verificado:
+                    return redirect('verificar_email')
                     
                 return redirect('dashboard')
             else:
-                # Mensagem genérica conforme sua regra de segurança
                 form.add_error(None, 'E-mail ou senha inválidos.')
     else:
         form = LoginForm()
 
     return render(request, 'contas/login.html', {'form': form})
 
+
 def logout_view(request):
     logout(request)
     return redirect('login')
+
+
+def politica_privacidade_view(request):
+    return render(request, 'contas/privacidade.html')
