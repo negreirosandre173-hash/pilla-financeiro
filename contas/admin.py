@@ -5,20 +5,19 @@ from .models import Usuario
 @admin.register(Usuario)
 class UsuarioAdmin(UserAdmin):
     model = Usuario
-    list_display = ('email', 'nome', 'email_verificado', 'assinatura_ativa', 'is_staff')
+    list_display = ('email', 'email_verificado', 'assinatura_ativa', 'is_staff')
     list_filter = ('email_verificado', 'assinatura_ativa', 'is_staff')
-    search_fields = ('email', 'nome', 'telefone')
+    search_fields = ('email',)
     ordering = ('email',)
 
     fieldsets = (
         (None, {'fields': ('email', 'password')}),
-        ('Informações Pessoais', {'fields': ('nome', 'telefone')}),
-        ('Status da Conta', {'fields': ('email_verificado', 'assinatura_ativa', 'assinatura_expira_em')}),
+        ('Status da Conta', {'fields': ('email_verificado', 'assinatura_ativa')}),
         ('Permissões', {'fields': ('is_active', 'is_staff', 'is_superuser', 'groups', 'user_permissions')}),
     )
     add_fieldsets = (
         (None, {
             'classes': ('wide',),
-            'fields': ('email', 'nome', 'password1', 'password2', 'is_staff', 'is_active')}
+            'fields': ('email', 'password1', 'password2', 'is_staff', 'is_active')}
         ),
     )
