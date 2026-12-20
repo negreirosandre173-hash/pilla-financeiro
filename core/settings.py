@@ -9,7 +9,13 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = config('SECRET_KEY', default='django-insecure-sua-chave-local-aqui')
 DEBUG = config('DEBUG', default=True, cast=bool)
 
-ALLOWED_HOSTS = ['localhost', '127.0.0.1', '.onrender.com', '.koyeb.app']
+ALLOWED_HOSTS = [
+    'localhost',
+    '127.0.0.1',
+    '.onrender.com',
+    'pilladrive.com.br',
+    'www.pilladrive.com.br',
+]
 
 
 INSTALLED_APPS = [
@@ -95,7 +101,8 @@ SESSION_COOKIE_SECURE = not DEBUG
 
 CSRF_TRUSTED_ORIGINS = [
     'https://*.onrender.com',
-    'https://*.koyeb.app',
+    'https://pilladrive.com.br',
+    'https://pilladrive.com.br',
 ]
 
 
