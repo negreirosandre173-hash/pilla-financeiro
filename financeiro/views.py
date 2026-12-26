@@ -271,6 +271,7 @@ def dashboard_view(request):
 def metas_view(request):
     custo_fixo = CustoFixo.objects.filter(usuario=request.user).first()
     custo_mensal_fixo = custo_fixo.custo_mensal_total if custo_fixo else Decimal('0.00')
+    custo_diario_fixo = custo_fixo.custo_diario_total if custo_fixo else Decimal('0.00')
 
     meta_obj, _ = MetaUsuario.objects.get_or_create(usuario=request.user)
 
@@ -305,7 +306,12 @@ def metas_view(request):
     media_km_real = (bruto_hist / km_hist).quantize(Decimal('0.01')) if km_hist > 0 else Decimal('1.80')
     custo_comb_por_km = (comb_hist / km_hist).quantize(Decimal('0.0001')) if km_hist > 0 else Decimal('0.35')
 
+    # --- CÁLCULOS DIÁRIOS ---
     meta_diaria = (meta_semanal / Decimal(dias_semana)).quantize(Decimal('0.01'))
+    combustivel_diario = (km_dia * custo_comb_por_km).quantize(Decimal('0.01'))
+    liquido_diario_real = (meta_diaria - combustivel_diario - custo_diario_fixo).quantize(Decimal('0.01'))
+
+    # --- CÁLCULOS SEMANAIS (Descontando o custo fixo total da semana = 7 dias) ---
     km_semanal = (km_dia * Decimal(dias_semana)).quantize(Decimal('0.01'))
     horas_semanal_dec = float(horas_dia * Decimal(dias_semana))
 
@@ -313,13 +319,48 @@ def metas_view(request):
     valor_hora_minimo = (meta_diaria / horas_dia).quantize(Decimal('0.01'))
 
     combustivel_semanal = (km_semanal * custo_comb_por_km).quantize(Decimal('0.01'))
-    liquido_semanal_sem_fixos = (meta_semanal - combustivel_semanal).quantize(Decimal('0.01'))
+    custo_semanal_fixo = ((custo_mensal_fixo / Decimal('30')) * Decimal('7')).quantize(Decimal('0.01')) if custo_mensal_fixo > 0 else Decimal('0.00')
+    liquido_semanal_real = (meta_semanal - combustivel_semanal - custo_semanal_fixo).quantize(Decimal('0.01'))
 
-    fator_mes = Decimal('4')
+    # --- CÁLCULOS MENSAIS (Padrão comercial de 30 dias = 30 / 7 semanas) ---
+    fator_mes = Decimal('30') / Decimal('7')
     bruto_mensal = (meta_semanal * fator_mes).quantize(Decimal('0.01'))
     km_mensal = (km_semanal * fator_mes).quantize(Decimal('0.01'))
     combustivel_mensal = (combustivel_semanal * fator_mes).quantize(Decimal('0.01'))
     liquido_mensal_real = (bruto_mensal - combustivel_mensal - custo_mensal_fixo).quantize(Decimal('0.01'))
+
+    # --- PROGRESSO DA META MENSAL (MÊS ATUAL OU SELECIONADO NO GRÁFICO) ---
+    hoje = date.today()
+    mes_param = request.GET.get('mes')
+
+    if mes_param:
+        try:
+            ano_ref, mes_ref = map(int, mes_param.split('-'))
+        except ValueError:
+            ano_ref, mes_ref = hoje.year, hoje.month
+    else:
+        ano_ref, mes_ref = hoje.year, hoje.month
+
+    mes_selecionado_str = f"{ano_ref:04d}-{mes_ref:02d}"
+
+    apurado_mes = LancamentoDiario.objects.filter(
+        usuario=request.user,
+        data__year=ano_ref,
+        data__month=mes_ref
+    ).aggregate(total=Sum('valor_bruto'))['total'] or Decimal('0.00')
+
+    if bruto_mensal > 0:
+        percentual_mes = ((apurado_mes / bruto_mensal) * Decimal('100')).quantize(Decimal('0.1'))
+    else:
+        percentual_mes = Decimal('0.0')
+
+    percentual_barra = min(percentual_mes, Decimal('100.0'))
+    perimetro_svg = Decimal('439.82')
+    dash_offset = (perimetro_svg - (perimetro_svg * percentual_barra / Decimal('100'))).quantize(Decimal('0.01'))
+
+    faltam_mes = max(bruto_mensal - apurado_mes, Decimal('0.00')).quantize(Decimal('0.01'))
+    excedente_mes = max(apurado_mes - bruto_mensal, Decimal('0.00')).quantize(Decimal('0.01'))
+    meta_mensal_batida = apurado_mes >= bruto_mensal and bruto_mensal > 0
 
     contexto = {
         'meta_semanal': meta_semanal,
@@ -328,14 +369,33 @@ def metas_view(request):
         'horas_dia': horas_dia,
         'media_hora_real': media_hora_real,
         'media_km_real': media_km_real,
+        'progresso_mes': {
+            'mes_selecionado': mes_selecionado_str,
+            'apurado': apurado_mes,
+            'meta': bruto_mensal,
+            'percentual': percentual_mes,
+            'dash_offset': str(dash_offset).replace(',', '.'),
+            'faltam': faltam_mes,
+            'excedente': excedente_mes,
+            'meta_batida': meta_mensal_batida,
+        },
         'resultado': {
+            # Diário
             'meta_diaria': meta_diaria,
+            'combustivel_diario': combustivel_diario,
+            'custo_diario_fixo': custo_diario_fixo,
+            'liquido_diario_real': liquido_diario_real,
+            
+            # Semanal
             'km_semanal': km_semanal,
             'valor_km_minimo': valor_km_minimo,
             'valor_hora_minimo': valor_hora_minimo,
             'horas_semana': formatar_horas(horas_semanal_dec),
             'combustivel_semanal': combustivel_semanal,
-            'liquido_semanal_sem_fixos': liquido_semanal_sem_fixos,
+            'custo_semanal_fixo': custo_semanal_fixo,
+            'liquido_semanal_real': liquido_semanal_real,
+            
+            # Mensal
             'bruto_mensal': bruto_mensal,
             'km_mensal': km_mensal,
             'combustivel_mensal': combustivel_mensal,
@@ -344,6 +404,11 @@ def metas_view(request):
         }
     }
     return render(request, 'financeiro/metas.html', contexto)
+
+
+
+
+
 
 
 def verificar_meta_diaria(request, valor_bruto):

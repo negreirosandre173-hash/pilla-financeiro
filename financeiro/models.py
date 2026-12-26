@@ -83,26 +83,26 @@ class LancamentoDiario(models.Model):
     ]
 
     usuario = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='lancamentos')
-    data = models.DateField('Data do Dia', default=date.today)
-    tipo_combustivel = models.CharField('Combustível ou Energia?', max_length=15, choices=TIPO_COMBUSTIVEL)
+    data = models.DateField('Dia', default=date.today)
+    tipo_combustivel = models.CharField('Combustível:', max_length=15, choices=TIPO_COMBUSTIVEL)
 
     # Se Gasolina ou Etanol
-    valor_litro = models.DecimalField('Qual o Valor do Litro (R$)?', max_digits=6, decimal_places=2, null=True, blank=True)
-    autonomia_litro = models.DecimalField('Qual Autonomia por Litro (km/L)?', max_digits=6, decimal_places=2, null=True, blank=True)
+    valor_litro = models.DecimalField('Valor do Litro (R$):', max_digits=6, decimal_places=2, null=True, blank=True)
+    autonomia_litro = models.DecimalField('Autonomia por Litro (km/L):', max_digits=6, decimal_places=2, null=True, blank=True)
 
     # Se Elétrico
-    valor_carga = models.DecimalField('Qual o Valor por Carga (R$)?', max_digits=6, decimal_places=2, null=True, blank=True)
-    autonomia_carga = models.DecimalField('Qual Autonomia total por Carga (km)?', max_digits=6, decimal_places=2, null=True, blank=True)
+    valor_carga = models.DecimalField('Valor por Carga (R$):', max_digits=6, decimal_places=2, null=True, blank=True)
+    autonomia_carga = models.DecimalField('Autonomia total por Carga (km):', max_digits=6, decimal_places=2, null=True, blank=True)
 
     # Turno Simplificado (Entrada, Saída e Repouso)
-    entrada = models.TimeField('Que horas Entrou?')
-    saida = models.TimeField('Que horas Encerrou?')
-    repouso = models.TimeField('Quantas Horas de intervalo?', null=True, blank=True)
+    entrada = models.TimeField('Entrou:')
+    saida = models.TimeField('Encerrou:')
+    repouso = models.TimeField('Horas de intervalo:', null=True, blank=True)
 
     # Outros Dados
-    valor_bruto = models.DecimalField('Quanto você apurou (R$)?', max_digits=10, decimal_places=2)
-    km_diario = models.DecimalField('Quantos KM Rodou?', max_digits=8, decimal_places=2)
-    gastos_diarios = models.DecimalField('Gastos na Rua (R$)', max_digits=10, decimal_places=2, default=Decimal('0.00'))
+    valor_bruto = models.DecimalField('Valor Apurado (R$):', max_digits=10, decimal_places=2)
+    km_diario = models.DecimalField('KM Rodado:', max_digits=8, decimal_places=2)
+    gastos_diarios = models.DecimalField('Gastos na Rua (R$):', max_digits=10, decimal_places=2, default=Decimal('0.00'))
 
     class Meta:
         ordering = ['-data']

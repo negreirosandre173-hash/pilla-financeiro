@@ -1,13 +1,20 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="top-header">
+    <div class="top-header">
     
-    {% if custo_fixo %}
-    <div class="badge-info">
-        <i class="fa-solid fa-car"></i> Olá, {{ user.email }}
-        <p class="subtitulo">Acompanhe seus lucros e custos operacionais</p>
+        {% if custo_fixo %}
+        <div class="top-header">
+        <div>
+            <h1>Acompanhe seus Resultados</h1>
+        </div>
+        <div class="badge-info">
+            <i class="fa-solid fa-car"></i> {{ user.email }}
+        </div>
     </div>
+
+
+    
     <div>
         
     </div>
@@ -70,8 +77,8 @@
 
     <!-- Container 1: Liquidez (Ênfase no Líquido Final) -->
     <div class="card">
-        <h4 class="titulo-secao" style="color: var(--accent-green);">
-            Liquidez
+        <h4 class="titulo-secao" style="color: var(--accent-cyan);">
+            LIQUIDEZ
         </h4>
         <div class="grid-liquidez-destaque">
             <div class="kpi-card card-destaque card-liquido-principal">
@@ -85,7 +92,7 @@
     <!-- Container 2: Dados -->
     <div class="card">
         <h4 class="titulo-secao" style="color: var(--accent-cyan);">
-            </i> Dados Do Dia
+            </i> DADOS DO DIA
         </h4>
         <div class="grid-dados">
             <div class="kpi-card borda-cyan card-bruto-full">
@@ -113,8 +120,8 @@
 
     <!-- Container 3: Gastos -->
     <div class="card">
-        <h4 class="titulo-secao" style="color: var(--accent-red);">
-            <i class="fa-solid fa-gas-pump"></i> Descontos
+        <h4 class="titulo-secao" style="color: var(--accent-cyan);">
+            <i class="fa-solid fa-gas-pump"></i> DESCONTOS
         </h4>
         <div class="grid-kpis">
             <div class="kpi-card borda-red">
@@ -194,8 +201,8 @@
 
     <!-- ================= SEÇÃO 2: DADOS MÉDIOS ================= -->
     <div class="card">
-        <h4 class="titulo-secao" style="color: var(--accent-amber);">
-            Dados Médios
+        <h4 class="titulo-secao" style="color: var(--accent-cyan);">
+            DADOS MÉDIOS
         </h4>
 
         <div class="grid-3-linhas" style="margin-bottom: 0.85rem;">
@@ -243,7 +250,7 @@
     {% if resultado_periodo.lancamentos_detalhados %}
     <div class="card">
         <h4 class="titulo-secao" style="color: var(--accent-cyan);">
-            Detalhamento por Dia no Período
+            DETALHAMENTOS DO PERÍODO
         </h4>
         <div class="table-wrapper">
             <table class="tabela-pilla">

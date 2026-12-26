@@ -18,7 +18,7 @@
         <!-- Seção 1: Dados Básicos -->
         <div class="card">
             <h4 class="titulo-secao" style="color: var(--accent-cyan);">
-                <i class="fa-solid fa-gas-pump"></i> Dados Do Dia
+            DADOS DO DIA
             </h4>
             <div class="grid-2">
                 <p>{{ form.data.label_tag }} {{ form.data }} {{ form.data.errors }}</p>
@@ -40,8 +40,8 @@
                 <!-- Seção 2: Turno -->
                 <!-- Seção 2: Turno -->
         <div class="card">
-            <h4 class="titulo-secao" style="color: var(--accent-amber);">
-                Turno
+            <h4 class="titulo-secao" style="color: var(--accent-cyan);">
+            TURNO
             </h4>
             <div class="grid-3 grid-turno-mobile">
                 <div>
@@ -60,7 +60,7 @@
                     {{ form.saida.label_tag }}
                     {{ form.saida }}
                     <div class="chips-atalho">
-                        <button type="button" class="chip-hora chip-destaque" onclick="setHoraAgora('id_saida')">Agora</button>
+                        <button type="button" class="btn btn-cyan btn-editar-sm" onclick="setHoraAgora('id_saida')">Agora</button>
                     </div>
                     {{ form.saida.errors }}
                 </div>
@@ -82,8 +82,8 @@
 
         <!-- Seção 3: Outros Dados -->
         <div class="card">
-            <h4 class="titulo-secao" style="color: var(--accent-green);">
-                <i class="fa-solid fa-wallet"></i> Outros Dados
+            <h4 class="titulo-secao" style="color: var(--accent-cyan);">
+            DADOS COMPLEMENTARES
             </h4>
             <div class="grid-3">
                 <p>{{ form.valor_bruto.label_tag }} {{ form.valor_bruto }} {{ form.valor_bruto.errors }}</p>
